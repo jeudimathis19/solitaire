@@ -33,3 +33,34 @@ def type_jeu(jeu: dict) -> bool:
     if jeu[CONST.SYMMETRIES] not in CONST.SYMMETRY_VALUES:
         return False
     return True
+
+def construireJeu(nom:str)-> dict:
+    """
+    Construit un jeu en fonction du nom en paramètre
+
+    :param jeu: nom du type de plateau
+    :return: dictionnaire du jeu
+    :raise TypeError: le paramètre n’est pas une chaîne de caractères
+    :raise ValueError: La configuration n’est pas reconnue.
+    """
+    if type(nom) is not str:
+        raise TypeError("construireJeu : le paramètre n’est pas une chaîne de caractères ")
+    if nom not in CONST.CONFIGURATIONS:
+        raise ValueError("construireJeu : La configuration n’est pas reconnue. ")
+    jeu = {}
+    if nom == CONST.ENGLISH:
+        jeu = {CONST.NAME: CONST.ENGLISH, CONST.BOARD: construirePlateauAnglais(),
+               CONST.CENTER:{CONST.NLINE:3,CONST.NCOL:3},CONST.SYMMETRIES:CONST.ALL}
+    if nom == CONST.GERMAN:
+        jeu = {CONST.NAME: CONST.GERMAN, CONST.BOARD: construirePlateauAllemand(),
+               CONST.CENTER:{CONST.NLINE:4,CONST.NCOL:4},CONST.SYMMETRIES:CONST.ALL}
+    if nom == CONST.EUROPE:
+        jeu = {CONST.NAME: CONST.EUROPE, CONST.BOARD: construirePlateauEurope(),
+               CONST.CENTER: {CONST.NLINE: 2, CONST.NCOL: 3}, CONST.SYMMETRIES: CONST.ALL}
+    if nom == CONST.ASYMMETRIC:
+        jeu = {CONST.NAME: CONST.ASYMMETRIC, CONST.BOARD: construirePlateauAsymetrique(),
+               CONST.CENTER: {CONST.NLINE: 4, CONST.NCOL: 3}, CONST.SYMMETRIES: CONST.NONE}
+    if nom == CONST.DIAMOND:
+        jeu = {CONST.NAME: CONST.DIAMOND, CONST.BOARD: construirePlateauDiamant(),
+               CONST.CENTER: {CONST.NLINE: 4, CONST.NCOL: 4}, CONST.SYMMETRIES: CONST.ALL}
+    return jeu
