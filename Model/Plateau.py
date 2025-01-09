@@ -197,3 +197,15 @@ def construirePlateauDiamant()->list:
                     rangee.append({CONST.PROPERTY: CONST.PEG})
         plateau.append(rangee)
     return plateau
+
+def getDimensionsPlateau(plateau: list)-> tuple:
+    """
+    Renvoie les dimension d'un plateau mis en paramètre
+
+    :param plateau: un plateau de jeu
+    :return: les dimension du plateau sous forme de tuple
+    :raise TypeError: si le paramètre n'est pas un plateau
+    """
+    if not type_plateau(plateau):
+        raise TypeError("getDimensionsPlateau : le paramètre n’est pas un plateau ")
+    return (len(plateau),len(plateau[0]))
