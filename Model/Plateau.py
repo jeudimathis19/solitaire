@@ -209,3 +209,23 @@ def getDimensionsPlateau(plateau: list)-> tuple:
     if not type_plateau(plateau):
         raise TypeError("getDimensionsPlateau : le paramètre n’est pas un plateau ")
     return (len(plateau),len(plateau[0]))
+
+def verifierPositionPlateau(plateau: list, position: dict)-> bool:
+
+    if not type_plateau(plateau):
+        raise TypeError("verifierPositionPlateau : le premier paramètre n’est pas un plateau")
+    taillePlateau = getDimensionsPlateau(plateau)
+    line = position[CONST.NLINE]
+    col = position[CONST.NCOL]
+    res = False
+    if line < taillePlateau[0] and col < taillePlateau[1] and line >= 0 and col >= 0:
+        if not (plateau[line][col] is None):
+            res = True
+    return res
+
+def getPropertyPlateau(plateau:list, position:dict)->str:
+    if not verifierPositionPlateau(plateau, position):
+        raise ValueError("getPropertyPlateau : La position est en dehors du plateau")
+    ligne = position[CONST.NLINE]
+    colonne = position[CONST.NCOL]
+    return plateau[ligne][colonne][CONST.PROPERTY]

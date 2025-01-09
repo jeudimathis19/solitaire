@@ -58,6 +58,7 @@ def type_tuple_position(pos: tuple[int, int]) -> bool:
 def construirePosition(nline: int, ncol: int)-> dict[str, int]:
     """
     Permet de construire un dictionnaire de position
+
     :param nline: Valeur de la position en ligne
     :param ncol: Valeur de la position en colonne
     :return: Le dictionnaire de position
