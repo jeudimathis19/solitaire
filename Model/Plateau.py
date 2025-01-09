@@ -44,3 +44,156 @@ def type_plateau(plateau: list[list[dict[str, str] | None]]) -> bool:
         return False
     return True
 
+def construirePlateauAnglais()->list:
+    """
+    Construit un tableau de type anglais
+
+    :return: Un plateau de type anglais
+    """
+    nbLigne = 7
+    nbcol = nbLigne
+    plateau = []
+    for ligne in range(nbLigne):
+        rangee = []
+        if ligne in (0,1,nbLigne-2,nbLigne-1):
+            for i in range(nbcol):
+                if i in (0,1,nbcol-2,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        else:
+            for i in range(nbcol):
+                if ligne == int(nbLigne/2) and i == int(nbcol/2):
+                    rangee.append({CONST.PROPERTY: CONST.EMPTY})
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        plateau.append(rangee)
+    return plateau
+
+def construirePlateauAllemand()->list:
+    """
+    Construit un tableau de type allemand
+
+    :return: Un plateau de type allemand
+    """
+    nbLigne = 9
+    nbcol = nbLigne
+    plateau = []
+    for ligne in range(nbLigne):
+        rangee = []
+        if ligne in (0,1,2,nbLigne-3,nbLigne-2,nbLigne-1):
+            for i in range(nbcol):
+                if i in (0,1,2,nbcol-3,nbcol-2,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        else:
+            for i in range(nbcol):
+                if ligne == int(nbLigne/2) and i == int(nbcol/2):
+                    rangee.append({CONST.PROPERTY: CONST.EMPTY})
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        plateau.append(rangee)
+    return plateau
+
+def construirePlateauEurope()->list:
+    """
+    Construit un tableau de type europe
+
+    :return: Un plateau de type europe
+    """
+    nbLigne = 7
+    nbcol = nbLigne
+    plateau = []
+    for ligne in range(nbLigne):
+        rangee = []
+        if ligne in (0,nbLigne-1):
+            for i in range(nbcol):
+                if i in (0,1,nbcol-2,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        elif ligne in (1,nbLigne-2):
+            for i in range(nbcol):
+                if i in (0,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        else:
+            for i in range(nbcol):
+                if ligne == 2 and i == 3:
+                    rangee.append({CONST.PROPERTY: CONST.EMPTY})
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        plateau.append(rangee)
+    return plateau
+
+def construirePlateauAsymetrique()->list:
+    """
+    Construit un tableau de type asymetrique
+
+    :return: Un plateau de type asymetrique
+    """
+    nbLigne = 8
+    nbcol = nbLigne
+    plateau = []
+    for ligne in range(nbLigne):
+        rangee = []
+        if ligne in (0,1,2,3,nbLigne-2,nbLigne-1):
+            for i in range(nbcol):
+                if i in (0,1,nbcol-3,nbcol-2,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        else:
+            for i in range(nbcol):
+                if ligne == 3 and i == 4:
+                    rangee.append({CONST.PROPERTY: CONST.EMPTY})
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        plateau.append(rangee)
+    return plateau
+
+def construirePlateauDiamant()->list:
+    """
+    Construit un tableau de type diamant
+
+    :return: Un plateau de type diamant
+    """
+    nbLigne = 9
+    nbcol = nbLigne
+    plateau = []
+    for ligne in range(nbLigne):
+        rangee = []
+        if ligne in (0,nbLigne-1):
+            for i in range(nbcol):
+                if i in (0,1,2,3,nbcol-4,nbcol-3,nbcol-2,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        elif ligne in (1,nbLigne-2):
+            for i in range(nbcol):
+                if i in (0,1,2,nbcol-3,nbcol-2,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        elif ligne in (2,nbLigne-3):
+            for i in range(nbcol):
+                if i in (0,1,nbcol-2,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        elif ligne in (3,nbLigne-4):
+            for i in range(nbcol):
+                if i in (0,nbcol-1):
+                    rangee.append(None)
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        else:
+            for i in range(nbcol):
+                if ligne == int(nbLigne/2) and i == int(nbcol/2):
+                    rangee.append({CONST.PROPERTY: CONST.EMPTY})
+                else:
+                    rangee.append({CONST.PROPERTY: CONST.PEG})
+        plateau.append(rangee)
+    return plateau
