@@ -229,3 +229,32 @@ def getPropertyPlateau(plateau:list, position:dict)->str:
     ligne = position[CONST.NLINE]
     colonne = position[CONST.NCOL]
     return plateau[ligne][colonne][CONST.PROPERTY]
+
+def afficherPlateau(plateau:list)->None:
+    """
+    Affiche un tableau de solitaire dans la console
+    """
+    alphabet = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z']
+    compte = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]
+    ligne = len(plateau)
+    colonne = len(plateau[0])
+    for i in range(ligne):
+        print(alphabet[i],end="  ")
+        for j in range(colonne):
+            if plateau[i][j] == None:
+                if j == colonne-1:
+                    print(" ")
+                else:
+                    print(" ",end = "  ")
+            else:
+                if plateau[i][j] == {'Propriété': 'Bille'}:
+                    if j == colonne-1:
+                        print("O")
+                    else:
+                        print("O",end = "  ")
+                else:
+                    print(".",end = "  ")
+    print(" ",end="  ")
+    for k in range(colonne):
+        print(compte[k],end = "  ")
+    return None
