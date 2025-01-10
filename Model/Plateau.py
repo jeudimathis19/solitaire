@@ -445,3 +445,18 @@ def appliquerDeplacementPlateau(plateau:list, deplacement: dict)-> None:
     for i in range(len(deplacement[CONST.RM_LST])):
         viderPositionPlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0]))
     return None
+
+def annulerDeplacementPlateau(plateau: list, deplacement: dict)->None:
+    """
+    Annule les déplacements précédents
+
+    :param plateau: un plateau de jeu
+    :param deplacement: le déplacement d'une bille sous format dict
+    :return: None
+    """
+    for i in range(len(deplacement[CONST.RM_LST])):
+        setBillePlateau(plateau,tupleToPosition(deplacement[CONST.RM_LST][i][0]),getBillePlateau(plateau, tupleToPosition(deplacement[CONST.DST])))
+    viderPositionPlateau(plateau, tupleToPosition(deplacement[CONST.DST]))
+    setBillePlateau(plateau, tupleToPosition(deplacement[CONST.SRC][0]),
+                    getBillePlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0])))
+    return None
