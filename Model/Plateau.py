@@ -211,6 +211,12 @@ def getDimensionsPlateau(plateau: list)-> tuple:
     return (len(plateau),len(plateau[0]))
 
 def verifierPositionPlateau(plateau: list, position: dict)-> bool:
+    """
+    Vérifie que la position existe sur le plateau
+    :param plateau: un plateau de jeu
+    :param position: une position en format dict
+    :return: True ou False
+    """
 
     if not type_plateau(plateau):
         raise TypeError("verifierPositionPlateau : le premier paramètre n’est pas un plateau")
@@ -224,6 +230,12 @@ def verifierPositionPlateau(plateau: list, position: dict)-> bool:
     return res
 
 def getPropertyPlateau(plateau:list, position:dict)->str:
+    """
+    Récupère la propriété d'un plateau
+    :param plateau: un plateau de jeu
+    :param position: une position en format dict
+    :return: le nom du type de plateau
+    """
     if not verifierPositionPlateau(plateau, position):
         raise ValueError("getPropertyPlateau : La position est en dehors du plateau")
     ligne = position[CONST.NLINE]
@@ -257,4 +269,179 @@ def afficherPlateau(plateau:list)->None:
     print(" ",end="  ")
     for k in range(colonne):
         print(compte[k],end = "  ")
+    return None
+
+def getBillePlateau(plateau:list, position:dict)-> dict:
+    """
+    Récupère la bille à la position donnée
+
+    :param plateau: un plateau de jeu
+    :param position: une position sur le plateau
+    :return: le dictionnaire de la bille
+    :raise TypeError: le paramètre n'est pas un tableau
+    :raise TypeError: le paramètre n'est pas une position
+    :raise ValueError: La position est en dehors du plateau
+    :raise ValueError: Il n’y pas de bille en position donnée
+    """
+    if not type_plateau(plateau):
+        raise TypeError("getBillePlateau: le paramètre n'est pas un tableau")
+    if not type_position(position):
+        raise TypeError("getBillePlateau: le paramètre n'est pas une position")
+    if not verifierPositionPlateau(plateau,position):
+        raise ValueError("getBillePlateau : La position est en dehors du plateau")
+    positionTuple = positionToTuple(position)
+    bille = plateau[positionTuple[0]][positionTuple[1]]
+    if bille [CONST.PROPERTY] == CONST.EMPTY:
+        raise ValueError(" getBillePlateau : Il n’y pas de bille en position donnée")
+    return bille
+
+def setBillePlateau(plateau:list,position:dict,bille:dict)-> dict:
+    """
+    Place la bille sur le plateau à la position donnée
+
+    :param plateau: un plateau de jeu
+    :param position: une position sur le plateau
+    :param bille: une bille du plateau
+    :return: le dictionnaire de la bille
+    :raise TypeError: le paramètre n'est pas un tableau
+    :raise TypeError: le paramètre n'est pas une position
+    :raise ValueError: La position est en dehors du plateau
+    """
+    if not type_plateau(plateau):
+        raise TypeError("setBillePlateau: le paramètre n'est pas un tableau")
+    if not type_position(position):
+        raise TypeError("setBillePlateau: le paramètre n'est pas une position")
+    positionTuple = positionToTuple(position)
+    ancienneBille = plateau[positionTuple[0]][positionTuple[1]]
+    if not verifierPositionPlateau(plateau,position):
+        if position[CONST.PROPERTY] == CONST.EMPTY:
+            ancienneBille = bille
+        else:
+            raise ValueError("setBillePlateau : La position est en dehors du plateau")
+    ancienneBille[CONST.PROPERTY] = bille[CONST.PROPERTY]
+    return ancienneBille
+
+def isBillePlateau(plateau: list, position: dict)-> bool:
+    """
+    Vérifie que la position est une bille
+
+    :param plateau: un plateau de jeu
+    :param position: une position sur le plateau
+    :return: True ou False
+    :raise TypeError: le paramètre n'est pas un tableau
+    :raise TypeError: le paramètre n'est pas une position
+    :raise ValueError: La position est en dehors du plateau
+    """
+    if not type_plateau(plateau):
+        raise TypeError("isBillePlateau: le paramètre n'est pas un tableau")
+    if not type_position(position):
+        raise TypeError("isBillePlateau: le paramètre n'est pas une position")
+    aBille = False
+    positionTuple = positionToTuple(position)
+    bille = plateau[positionTuple[0]][positionTuple[1]]
+    if bille[CONST.PROPERTY] != CONST.EMPTY:
+        aBille = True
+    return aBille
+
+def isPositionVidePlateau(plateau: list, position: dict)-> bool:
+    """
+    Vérifie si la position est vide
+
+    :param plateau: un plateau de jeu
+    :param position: une position sur le plateau
+    :return: True ou False
+    :raise TypeError: le paramètre n'est pas un tableau
+    :raise TypeError: le paramètre n'est pas une position
+    :raise ValueError: La position est en dehors du plateau
+    """
+    if not type_plateau(plateau):
+        raise TypeError("isPositionVidePlateau: le paramètre n'est pas un tableau")
+    if not type_position(position):
+        raise TypeError("isPositionVidePlateau: le paramètre n'est pas une position")
+    if not verifierPositionPlateau(plateau,position):
+        raise ValueError("isPositionVidePlateau: La position est en dehors du plateau")
+    contientBilleVide = False
+    positionTuple = positionToTuple(position)
+    bille = plateau[positionTuple[0]][positionTuple[1]]
+    if bille[CONST.PROPERTY] == CONST.EMPTY:
+        contientBilleVide = True
+    return contientBilleVide
+
+def viderPositionPlateau(plateau: list, position: dict)-> None:
+    """
+    Vide le contenu de la position
+
+    :param plateau: un plateau de jeu
+    :param position: une position sur le plateau
+    :return: None
+    :raise TypeError: le paramètre n'est pas un tableau
+    :raise TypeError: le paramètre n'est pas une position
+    :raise ValueError: La position est en dehors du plateau
+    """
+    if not type_plateau(plateau):
+        raise TypeError("viderPositionPlateau: le paramètre n'est pas un tableau")
+    if not type_position(position):
+        raise TypeError("viderPositionPlateau: le paramètre n'est pas une position")
+    if not verifierPositionPlateau(plateau,position):
+        raise ValueError("viderPositionPlateau: La position est en dehors du plateau")
+    positionTuple = positionToTuple(position)
+    bille = plateau[positionTuple[0]][positionTuple[1]]
+    bille[CONST.PROPERTY] = CONST.EMPTY
+    return None
+def getDeplacementPlateau(plateau: list, positionSource: dict, positionDestination: dict)-> dict | None:
+    """
+    Retourne le déplacement correspondant si celui-ci est possible, sinon elle renvoie None
+
+    :param plateau: le plateau de jeu
+    :param positionSource: La position de départ
+    :param positionDestination: La position d'arrivé
+    :return: le déplacement où None
+    """
+    possible = None
+    posiSource = positionToTuple(positionSource)
+    posiDest = positionToTuple(positionDestination)
+    listeSup = []
+    if isBillePlateau(plateau,positionSource):
+        if isPositionVidePlateau(plateau,positionDestination):
+            if posiSource[0] > posiDest[0]:  # si la source et la destination sont sur la même ligne et que source est plus à droite
+                if posiSource[1] == posiDest[1]:
+                    if posiSource[0] - posiDest[0] == 2:
+                        if isBillePlateau(plateau, construirePosition(posiDest[0] + 1, posiDest[1])):
+                            positionSup = construireCouple(tupleToPosition((posiDest[0] + 1, posiDest[1])),getBillePlateau(plateau,tupleToPosition((posiDest[0] + 1, posiDest[1]))))
+                            possible = True
+            elif posiSource[0] < posiDest[0]:  # si la source et la destination sont sur la même ligne et que source est plus à gauche
+                if posiSource[1] == posiDest[1]:
+                    if posiDest[0] - posiSource[0] == 2:
+                        if isBillePlateau(plateau, construirePosition(posiDest[0] - 1, posiDest[1])):
+                            positionSup = construireCouple(tupleToPosition((posiDest[0] - 1, posiDest[1])),getBillePlateau(plateau, tupleToPosition((posiDest[0] - 1, posiDest[1]))))
+                            possible = True
+            elif posiSource[1] > posiDest[1]:  # si la source et la destination sont sur la même colonne et que source est plus en bas
+                if posiSource[0] == posiDest[0]:
+                    if posiSource[1] - posiDest[1] == 2:
+                        if isBillePlateau(plateau, construirePosition(posiDest[0], posiDest[1] + 1)):
+                            positionSup = construireCouple(tupleToPosition((posiDest[0], posiDest[1] + 1)),getBillePlateau(plateau, tupleToPosition((posiDest[0], posiDest[1] + 1))))
+                            possible = True
+            elif posiSource[1] < posiDest[1]:  # si la source et la destination sont sur la même colonne et que source est plus en haut
+                if posiSource[0] == posiDest[0]:
+                    if posiDest[1] - posiSource[1] == 2:
+                        if isBillePlateau(plateau, construirePosition(posiDest[0], posiDest[1] - 1)):
+                            positionSup = construireCouple(tupleToPosition((posiDest[0], posiDest[1] - 1)),getBillePlateau(plateau, tupleToPosition((posiDest[0], posiDest[1] - 1))))
+                            possible = True
+    if possible == True:
+        listeSup.append(positionSup)
+        possible = construireDeplacement(construireCouple(positionSource,getBillePlateau(plateau,positionSource)), positionDestination, listeSup)
+    return possible
+
+def appliquerDeplacementPlateau(plateau:list, deplacement: dict)-> None:
+    """
+    Applique le déplacement mis en paramètre sur le plateau
+    :param plateau: un plateau de jeu
+    :param deplacement: le déplacement d'une bille sous format dict
+    :return: None
+    """
+    viderPositionPlateau(plateau,tupleToPosition(deplacement[CONST.DST]))
+    setBillePlateau(plateau, tupleToPosition(deplacement[CONST.DST]),getBillePlateau(plateau, tupleToPosition(deplacement[CONST.SRC][0])))
+    viderPositionPlateau(plateau, tupleToPosition(deplacement[CONST.SRC][0]))
+    for i in range(len(deplacement[CONST.RM_LST])):
+        viderPositionPlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0]))
     return None
