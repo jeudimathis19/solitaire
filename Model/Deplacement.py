@@ -105,5 +105,5 @@ def getListePositionASupprimerDeplacement(deplacement: dict)-> dict:
     position = []
     for i in range(len(deplacement[CONST.RM_LST])):
         position.append(tupleToPosition(deplacement[CONST.RM_LST][i][0]))
-    positionDict = {"supprimer": position}
+    positionDict = {CONST.RM_LST: position}
     return positionDict

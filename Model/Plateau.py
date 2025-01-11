@@ -397,40 +397,35 @@ def getDeplacementPlateau(plateau: list, positionSource: dict, positionDestinati
     :param positionDestination: La position d'arrivé
     :return: le déplacement où None
     """
-    possible = None
-    posiSource = positionToTuple(positionSource)
-    posiDest = positionToTuple(positionDestination)
-    listeSup = []
-    if isBillePlateau(plateau,positionSource):
-        if isPositionVidePlateau(plateau,positionDestination):
-            if posiSource[0] > posiDest[0]:  # si la source et la destination sont sur la même ligne et que source est plus à droite
-                if posiSource[1] == posiDest[1]:
-                    if posiSource[0] - posiDest[0] == 2:
-                        if isBillePlateau(plateau, construirePosition(posiDest[0] + 1, posiDest[1])):
-                            positionSup = construireCouple(tupleToPosition((posiDest[0] + 1, posiDest[1])),getBillePlateau(plateau,tupleToPosition((posiDest[0] + 1, posiDest[1]))))
-                            possible = True
-            elif posiSource[0] < posiDest[0]:  # si la source et la destination sont sur la même ligne et que source est plus à gauche
-                if posiSource[1] == posiDest[1]:
-                    if posiDest[0] - posiSource[0] == 2:
-                        if isBillePlateau(plateau, construirePosition(posiDest[0] - 1, posiDest[1])):
-                            positionSup = construireCouple(tupleToPosition((posiDest[0] - 1, posiDest[1])),getBillePlateau(plateau, tupleToPosition((posiDest[0] - 1, posiDest[1]))))
-                            possible = True
-            elif posiSource[1] > posiDest[1]:  # si la source et la destination sont sur la même colonne et que source est plus en bas
-                if posiSource[0] == posiDest[0]:
-                    if posiSource[1] - posiDest[1] == 2:
-                        if isBillePlateau(plateau, construirePosition(posiDest[0], posiDest[1] + 1)):
-                            positionSup = construireCouple(tupleToPosition((posiDest[0], posiDest[1] + 1)),getBillePlateau(plateau, tupleToPosition((posiDest[0], posiDest[1] + 1))))
-                            possible = True
-            elif posiSource[1] < posiDest[1]:  # si la source et la destination sont sur la même colonne et que source est plus en haut
-                if posiSource[0] == posiDest[0]:
-                    if posiDest[1] - posiSource[1] == 2:
-                        if isBillePlateau(plateau, construirePosition(posiDest[0], posiDest[1] - 1)):
-                            positionSup = construireCouple(tupleToPosition((posiDest[0], posiDest[1] - 1)),getBillePlateau(plateau, tupleToPosition((posiDest[0], posiDest[1] - 1))))
-                            possible = True
-    if possible == True:
-        listeSup.append(positionSup)
-        possible = construireDeplacement(construireCouple(positionSource,getBillePlateau(plateau,positionSource)), positionDestination, listeSup)
-    return possible
+    tuplePosSource = positionToTuple(positionSource)
+    tuplePosDest = positionToTuple(positionDestination)
+    posSourceContientBille = False
+    posDestContientPasBille = False
+    posSurMemeLigne = False
+    posSurMemeColonne = False
+    uneCaseSepare = False
+    listeASupprimer = []
+    nbBilleARetirer = 0
+    deplacement = None
+    if getPropertyPlateau(plateau,positionSource) != CONST.EMPTY:
+        posSourceContientBille = True
+    if isPositionVidePlateau(plateau, positionDestination):
+        posDestContientPasBille = True
+    if tuplePosSource[0] == tuplePosDest[0]:
+        posSurMemeLigne = True
+        nbBilleARetirer = abs((tuplePosDest[1] - tuplePosSource[1]) / 2)
+    if tuplePosSource[1] == tuplePosDest[1]:
+        posSurMemeColonne = True
+        nbBilleARetirer = abs((tuplePosDest[0] - tuplePosSource[0]) / 2)
+    if (posSurMemeLigne or posSurMemeColonne) and posDestContientPasBille and posSourceContientBille:
+        if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] != CONST.EMPTY and nbBilleARetirer == 1.0:
+            billeARetirerLigne = int((tuplePosSource[0]+tuplePosDest[0])/2)
+            billeARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+            positionBilleARetirer = {CONST.NLINE: billeARetirerLigne, CONST.NCOL: billeARetirerColonne}
+            if getPropertyPlateau(plateau, positionBilleARetirer) != CONST.EMPTY:
+                listeASupprimer.append(construireCouple(positionBilleARetirer, getBillePlateau(plateau, positionBilleARetirer)))
+                deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDestination, listeASupprimer)
+    return deplacement
 
 def appliquerDeplacementPlateau(plateau:list, deplacement: dict)-> None:
     """
@@ -460,3 +455,36 @@ def annulerDeplacementPlateau(plateau: list, deplacement: dict)->None:
     setBillePlateau(plateau, tupleToPosition(deplacement[CONST.SRC][0]),
                     getBillePlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0])))
     return None
+
+def chercherDeplacementsPlateau(plateau: list)-> list:
+    lignePlateau = getDimensionsPlateau(plateau)[0]
+    colonnePlateau = getDimensionsPlateau(plateau)[1]
+    listeDeplacementPlateau = []
+    listeTest = []
+    for i in range(lignePlateau):
+        for j in range(colonnePlateau):
+            if plateau[i][j] is not None:
+                propriete = getPropertyPlateau(plateau, tupleToPosition((i,j)))
+                if propriete is not CONST.EMPTY:
+                    if i+2 < lignePlateau and i+2>=0 and plateau[i+2][j] is not None and plateau[i+2][j][CONST.PROPERTY] == CONST.EMPTY:
+                        print("test1")
+                        #listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i+2,j))))
+                    if i-2 < lignePlateau and i-2>=0 and plateau[i-2][j] is not None and plateau[i-2][j][CONST.PROPERTY] == CONST.EMPTY:
+                        #listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i-2,j))))
+                        print("test2")
+                    if j+2 < lignePlateau and j+2>=0 and plateau[i][j+2] is not None and plateau[i][j+2][CONST.PROPERTY] == CONST.EMPTY:
+                        #listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i,j+2))))
+                        print("test3")
+                    if j-2 < lignePlateau and j-2>=0 and plateau[i][j-2] is not None and plateau[i][j-2][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i,j-2))))
+                        print("test4")
+                    for elt in listeTest:
+                        if elt is not None and elt not in listeDeplacementPlateau:
+                            listeDeplacementPlateau.append(elt)
+    return listeDeplacementPlateau
+
+def getScorePlateau(plateau: list, centre: dict[str,int])-> int:
+    if not type_plateau(plateau):
+        raise TypeError("getScorePlateau : le premier paramètre n’est pas un plateau")
+    if not type_position(centre):
+        raise TypeError("getScorePlateau : le second paramètre n’est pas une position")
