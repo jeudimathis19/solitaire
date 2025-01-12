@@ -480,7 +480,6 @@ def getDeplacementPlateau(plateau: list, positionSource: dict, positionDest: dic
     for elt in listePosASupprimer:
         if getPropertyPlateau(plateau, {CONST.NLINE: elt[0][0],CONST.NCOL: elt[0][1]}) == CONST.HORIZONTAL or getPropertyPlateau(plateau, {CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1]}) == CONST.BOTH:
             if plateau[elt[0][0]][elt[0][1] + 1] is not None and plateau[elt[0][0]][elt[0][1] + 1][CONST.PROPERTY] != CONST.EMPTY:
-                # le if du bas protege cdes boucles infinies quand les deux fleches se trouvent en face
                 if construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1}, getBillePlateau(plateau, {
                     CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1})) not in listePosASupprimer:
                     listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1},getBillePlateau(plateau, {CONST.NLINE: elt[0][0],CONST.NCOL: elt[0][1] + 1})))
@@ -495,8 +494,7 @@ def getDeplacementPlateau(plateau: list, positionSource: dict, positionDest: dic
                 if construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1},getBillePlateau(plateau, positionSource)) not in listePosASupprimer:
                     listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1},getBillePlateau(plateau, positionSource)))
         if getPropertyPlateau(plateau,{CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1]}) == CONST.VERTICAL or getPropertyPlateau(plateau, {CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1]}) == CONST.BOTH:
-            if plateau[elt[0][0] + 1][elt[0][1]] is not None and plateau[elt[0][0] + 1][elt[0][1]][
-                CONST.PROPERTY] != CONST.EMPTY:
+            if plateau[elt[0][0] + 1][elt[0][1]] is not None and plateau[elt[0][0] + 1][elt[0][1]][CONST.PROPERTY] != CONST.EMPTY:
                 if construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]}, getBillePlateau(plateau, {
                     CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]})) not in listePosASupprimer:
                     listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, {CONST.NLINE: elt[0][0] + 1,CONST.NCOL: elt[0][1]})))
@@ -704,6 +702,12 @@ def setModeAvancePlateau(plateau:list, mode:str, pourcentage:float)-> None:
         modifierPropertyPlateau(plateau,billesPlateau, round(1/3 * n), CONST.THREE,True)
     if mode == CONST.ADVANCED_2_MODE:
         modifierPropertyPlateau(plateau,billesPlateau,round(2/5*n),CONST.HORIZONTAL,True)
-        modifierPropertyPlateau(plateau,billesPlateau,round(2/5 * n),CONST.VERTICAL, True)
-        modifierPropertyPlateau(plateau,billesPlateau, round(1/5 * n), CONST.BOTH,True)
+        modifierPropertyPlateau(plateau,billesPlateau,round(2/5*n),CONST.VERTICAL, True)
+        modifierPropertyPlateau(plateau,billesPlateau, round(1/5*n), CONST.BOTH,True)
+    if mode == CONST.FULL_ADVANCED_MODE:
+        modifierPropertyPlateau(plateau, billesPlateau, round(10/30* n), CONST.TWO, False)
+        modifierPropertyPlateau(plateau, billesPlateau, round(5/30* n), CONST.THREE, False)
+        modifierPropertyPlateau(plateau, billesPlateau, round(6/30 * n), CONST.HORIZONTAL, False)
+        modifierPropertyPlateau(plateau, billesPlateau, round(6/30 * n), CONST.VERTICAL, False)
+        modifierPropertyPlateau(plateau, billesPlateau, round(3/30 * n), CONST.BOTH, False)
     return None
