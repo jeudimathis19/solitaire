@@ -501,8 +501,7 @@ def getDeplacementPlateau(plateau: list, positionSource: dict, positionDest: dic
             if {CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]} == positionDest:
                 if construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, positionSource)) not in listePosASupprimer:
                     listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, positionSource)))
-            if plateau[elt[0][0] - 1][elt[0][1]] is not None and plateau[elt[0][0] - 1][elt[0][1]][
-                CONST.PROPERTY] != CONST.EMPTY:
+            if plateau[elt[0][0] - 1][elt[0][1]] is not None and plateau[elt[0][0] - 1][elt[0][1]][CONST.PROPERTY] != CONST.EMPTY:
                 if construireCouple({CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]}, getBillePlateau(plateau, {
                     CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]})) not in listePosASupprimer:
                     listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, {CONST.NLINE: elt[0][0] - 1,CONST.NCOL: elt[0][1]})))
@@ -543,18 +542,19 @@ def annulerDeplacementPlateau(plateau:list[list[dict[str, str]]], deplacement:di
     if listeSupprimer[len(listeSupprimer)-1][1] == 'Horizontal|Vertical':
         setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.BOTH))
 
-    if listeSupprimer[len(listeSupprimer)-2][1] == 'Bille':
-        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.PEG))
-    if listeSupprimer[len(listeSupprimer)-2][1] == 'Deux':
-        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.TWO))
-    if listeSupprimer[len(listeSupprimer)-2][1] == 'Trois':
-        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.THREE))
-    if listeSupprimer[len(listeSupprimer)-2][1] == 'Horizontal':
-        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.HORIZONTAL))
-    if listeSupprimer[len(listeSupprimer)-2][1] == 'Vertical':
-        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.VERTICAL))
-    if listeSupprimer[len(listeSupprimer)-2][1] == 'Horizontal|Vertical':
-        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.BOTH))
+    if len(listeSupprimer)>=2:
+        if listeSupprimer[len(listeSupprimer)-2][1] == 'Bille':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.PEG))
+        if listeSupprimer[len(listeSupprimer)-2][1] == 'Deux':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.TWO))
+        if listeSupprimer[len(listeSupprimer)-2][1] == 'Trois':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.THREE))
+        if listeSupprimer[len(listeSupprimer)-2][1] == 'Horizontal':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.HORIZONTAL))
+        if listeSupprimer[len(listeSupprimer)-2][1] == 'Vertical':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.VERTICAL))
+        if listeSupprimer[len(listeSupprimer)-2][1] == 'Horizontal|Vertical':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.BOTH))
 
     if len(listeSupprimer)>=3:
         if listeSupprimer[len(listeSupprimer)-3][1] == 'Bille':
@@ -564,11 +564,11 @@ def annulerDeplacementPlateau(plateau:list[list[dict[str, str]]], deplacement:di
         if listeSupprimer[len(listeSupprimer)-3][1] == 'Trois':
             setBillePlateau(plateau, posSupprimer[len(posSupprimer)-3], construireBille(CONST.THREE))
         if listeSupprimer[len(listeSupprimer)-3][1] == 'Horizontal':
-            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 1], construireBille(CONST.HORIZONTAL))
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 3], construireBille(CONST.HORIZONTAL))
         if listeSupprimer[len(listeSupprimer)-3][1] == 'Vertical':
-            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 1], construireBille(CONST.VERTICAL))
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 3], construireBille(CONST.VERTICAL))
         if listeSupprimer[len(listeSupprimer)-3][1] == 'Horizontal|Vertical':
-            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 1], construireBille(CONST.BOTH))
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 3], construireBille(CONST.BOTH))
 
     posDest = getDestinationPositionDeplacement(deplacement)
     viderPositionPlateau(plateau, posDest)
