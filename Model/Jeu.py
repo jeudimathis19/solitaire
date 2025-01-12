@@ -104,3 +104,8 @@ def getSymetriesJeu(jeu:dict)->str|None:
     if not type_jeu(jeu):
         raise TypeError("getSymetriesJeu : Le paramètre ne représente pas un jeu")
     return jeu[CONST.SYMMETRIES]
+
+def getScoreJeu(jeu:dict)-> int:
+    if not type_jeu(jeu):
+        raise TypeError("getScoreJeu : le paramètre n’est pas un jeu")
+    return getScorePlateau(getPlateauJeu(jeu),getCentreJeu(jeu))

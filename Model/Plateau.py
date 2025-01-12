@@ -455,36 +455,41 @@ def annulerDeplacementPlateau(plateau: list, deplacement: dict)->None:
     setBillePlateau(plateau, tupleToPosition(deplacement[CONST.SRC][0]),
                     getBillePlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0])))
     return None
-
-def chercherDeplacementsPlateau(plateau: list)-> list:
-    lignePlateau = getDimensionsPlateau(plateau)[0]
-    colonnePlateau = getDimensionsPlateau(plateau)[1]
-    listeDeplacementPlateau = []
-    listeTest = []
-    for i in range(lignePlateau):
-        for j in range(colonnePlateau):
-            if plateau[i][j] is not None:
-                propriete = getPropertyPlateau(plateau, tupleToPosition((i,j)))
-                if propriete is not CONST.EMPTY:
-                    if i+2 < lignePlateau and i+2>=0 and plateau[i+2][j] is not None and plateau[i+2][j][CONST.PROPERTY] == CONST.EMPTY:
-                        print("test1")
-                        #listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i+2,j))))
-                    if i-2 < lignePlateau and i-2>=0 and plateau[i-2][j] is not None and plateau[i-2][j][CONST.PROPERTY] == CONST.EMPTY:
-                        #listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i-2,j))))
-                        print("test2")
-                    if j+2 < lignePlateau and j+2>=0 and plateau[i][j+2] is not None and plateau[i][j+2][CONST.PROPERTY] == CONST.EMPTY:
-                        #listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i,j+2))))
-                        print("test3")
-                    if j-2 < lignePlateau and j-2>=0 and plateau[i][j-2] is not None and plateau[i][j-2][CONST.PROPERTY] == CONST.EMPTY:
-                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)),tupleToPosition((i,j-2))))
-                        print("test4")
-                    for elt in listeTest:
-                        if elt is not None and elt not in listeDeplacementPlateau:
-                            listeDeplacementPlateau.append(elt)
-    return listeDeplacementPlateau
-
+"""
+def chercherDeplacementsPlateau(plateau:list)->list[dict] | list[None]:
+    nbLignePlateau = getDimensionsPlateau(plateau)[0]
+    nbColonnePlateau = getDimensionsPlateau(plateau)[1]
+    listeDeplacements = []
+    for i in range(nbLignePlateau):
+        for j in range(nbColonnePlateau):
+            position = plateau[i][j]
+            if position is not None and isBillePlateau(plateau,tupleToPosition((i,j))):
+                if verifierPositionPlateau(plateau,tupleToPosition((i-2,j))):
+                    if isPositionVidePlateau(plateau,tupleToPosition((i-2,j))) and isBillePlateau(plateau,tupleToPosition((i-1,j))):
+                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-2,j))))
+                if verifierPositionPlateau(plateau,tupleToPosition((i+2,j))):
+                    if isPositionVidePlateau(plateau,tupleToPosition((i+2,j))) and isBillePlateau(plateau,tupleToPosition((i+1,j))):
+                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+2,j))))
+                if verifierPositionPlateau(plateau,tupleToPosition((i,j-2))):
+                    if isPositionVidePlateau(plateau,tupleToPosition((i,j-2))) and isBillePlateau(plateau,tupleToPosition((i,j-1))):
+                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-2))))
+                if verifierPositionPlateau(plateau,tupleToPosition((i,j+2))):
+                    if isPositionVidePlateau(plateau,tupleToPosition((i,j+2))) and isBillePlateau(plateau,tupleToPosition((i,j+1))):
+                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+2))))
+    return listeDeplacements
+"""
 def getScorePlateau(plateau: list, centre: dict[str,int])-> int:
     if not type_plateau(plateau):
         raise TypeError("getScorePlateau : le premier paramètre n’est pas un plateau")
     if not type_position(centre):
         raise TypeError("getScorePlateau : le second paramètre n’est pas une position")
+    nbLignePlateau = getDimensionsPlateau(plateau)[0]
+    nbColonnePlateau = getDimensionsPlateau(plateau)[1]
+    score = 0
+    for i in range(nbLignePlateau):
+        for j in range(nbColonnePlateau):
+            position = plateau[i][j]
+            if position is not None and isBillePlateau(plateau, tupleToPosition((i, j))):
+                score = score + abs(positionToTuple(centre)[0] - i) + abs(positionToTuple(centre)[1] - j)
+    print(score)
+    return score
