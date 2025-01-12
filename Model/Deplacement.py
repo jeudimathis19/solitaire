@@ -93,7 +93,7 @@ def getDestinationPositionDeplacement(deplacement: dict)-> dict:
         raise TypeError("getDestinationPositionDeplacement: le paramètre n’est pas un déplacement")
     return tupleToPosition(deplacement[CONST.DST])
 
-def getListePositionsASupprimerDeplacement(deplacement: dict)-> dict:
+def getListePositionsASupprimerDeplacement(deplacement: dict)-> list:
     """
     Retourne la liste des billes supprimés par le déplacement
 
@@ -105,5 +105,4 @@ def getListePositionsASupprimerDeplacement(deplacement: dict)-> dict:
     position = []
     for i in range(len(deplacement[CONST.RM_LST])):
         position.append(tupleToPosition(deplacement[CONST.RM_LST][i][0]))
-    positionDict = {CONST.RM_LST: position}
-    return positionDict
+    return position

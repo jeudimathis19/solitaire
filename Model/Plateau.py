@@ -455,7 +455,7 @@ def annulerDeplacementPlateau(plateau: list, deplacement: dict)->None:
     setBillePlateau(plateau, tupleToPosition(deplacement[CONST.SRC][0]),
                     getBillePlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0])))
     return None
-"""
+
 def chercherDeplacementsPlateau(plateau:list)->list[dict] | list[None]:
     nbLignePlateau = getDimensionsPlateau(plateau)[0]
     nbColonnePlateau = getDimensionsPlateau(plateau)[1]
@@ -477,7 +477,7 @@ def chercherDeplacementsPlateau(plateau:list)->list[dict] | list[None]:
                     if isPositionVidePlateau(plateau,tupleToPosition((i,j+2))) and isBillePlateau(plateau,tupleToPosition((i,j+1))):
                         listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+2))))
     return listeDeplacements
-"""
+
 def getScorePlateau(plateau: list, centre: dict[str,int])-> int:
     if not type_plateau(plateau):
         raise TypeError("getScorePlateau : le premier paramètre n’est pas un plateau")
@@ -491,5 +491,4 @@ def getScorePlateau(plateau: list, centre: dict[str,int])-> int:
             position = plateau[i][j]
             if position is not None and isBillePlateau(plateau, tupleToPosition((i, j))):
                 score = score + abs(positionToTuple(centre)[0] - i) + abs(positionToTuple(centre)[1] - j)
-    print(score)
     return score
