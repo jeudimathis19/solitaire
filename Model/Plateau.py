@@ -538,12 +538,26 @@ def annulerDeplacementPlateau(plateau:list[list[dict[str, str]]], deplacement:di
         setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.TWO))
     if listeSupprimer[len(listeSupprimer)-1][1] == 'Trois':
         setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.THREE))
+    if listeSupprimer[len(listeSupprimer)-1][1] == 'Horizontal':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.HORIZONTAL))
+    if listeSupprimer[len(listeSupprimer)-1][1] == 'Vertical':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.VERTICAL))
+    if listeSupprimer[len(listeSupprimer)-1][1] == 'Horizontal|Vertical':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.BOTH))
+
     if listeSupprimer[len(listeSupprimer)-2][1] == 'Bille':
         setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.PEG))
     if listeSupprimer[len(listeSupprimer)-2][1] == 'Deux':
         setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.TWO))
     if listeSupprimer[len(listeSupprimer)-2][1] == 'Trois':
         setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.THREE))
+    if listeSupprimer[len(listeSupprimer)-2][1] == 'Horizontal':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.HORIZONTAL))
+    if listeSupprimer[len(listeSupprimer)-2][1] == 'Vertical':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.VERTICAL))
+    if listeSupprimer[len(listeSupprimer)-2][1] == 'Horizontal|Vertical':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.BOTH))
+
     if len(listeSupprimer)>=3:
         if listeSupprimer[len(listeSupprimer)-3][1] == 'Bille':
             setBillePlateau(plateau, posSupprimer[len(posSupprimer)-3], construireBille(CONST.PEG))
@@ -551,6 +565,13 @@ def annulerDeplacementPlateau(plateau:list[list[dict[str, str]]], deplacement:di
             setBillePlateau(plateau, posSupprimer[len(posSupprimer)-3], construireBille(CONST.TWO))
         if listeSupprimer[len(listeSupprimer)-3][1] == 'Trois':
             setBillePlateau(plateau, posSupprimer[len(posSupprimer)-3], construireBille(CONST.THREE))
+        if listeSupprimer[len(listeSupprimer)-3][1] == 'Horizontal':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 1], construireBille(CONST.HORIZONTAL))
+        if listeSupprimer[len(listeSupprimer)-3][1] == 'Vertical':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 1], construireBille(CONST.VERTICAL))
+        if listeSupprimer[len(listeSupprimer)-3][1] == 'Horizontal|Vertical':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer) - 1], construireBille(CONST.BOTH))
+
     posDest = getDestinationPositionDeplacement(deplacement)
     viderPositionPlateau(plateau, posDest)
     posSource = getSourcePositionDeplacement(deplacement)
@@ -561,6 +582,12 @@ def annulerDeplacementPlateau(plateau:list[list[dict[str, str]]], deplacement:di
         setBillePlateau(plateau, posSource, construireBille(CONST.TWO))
     if billeSource == 'Trois':
         setBillePlateau(plateau, posSource, construireBille(CONST.THREE))
+    if billeSource == 'Horizontal':
+        setBillePlateau(plateau, posSource, construireBille(CONST.HORIZONTAL))
+    if billeSource == 'Vertical':
+        setBillePlateau(plateau, posSource, construireBille(CONST.VERTICAL))
+    if billeSource == 'Horizontal|Vertical':
+        setBillePlateau(plateau, posSource, construireBille(CONST.BOTH))
     return None
 
 def chercherDeplacementsPlateau(plateau:list)->list:
@@ -675,4 +702,8 @@ def setModeAvancePlateau(plateau:list, mode:str, pourcentage:float)-> None:
     if mode == CONST.ADVANCED_1_MODE:
         modifierPropertyPlateau(plateau,billesPlateau,round(2/3*n),CONST.TWO,True)
         modifierPropertyPlateau(plateau,billesPlateau, round(1/3 * n), CONST.THREE,True)
+    if mode == CONST.ADVANCED_2_MODE:
+        modifierPropertyPlateau(plateau,billesPlateau,round(2/5*n),CONST.HORIZONTAL,True)
+        modifierPropertyPlateau(plateau,billesPlateau,round(2/5 * n),CONST.VERTICAL, True)
+        modifierPropertyPlateau(plateau,billesPlateau, round(1/5 * n), CONST.BOTH,True)
     return None
