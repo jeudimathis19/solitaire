@@ -210,37 +210,37 @@ def getDimensionsPlateau(plateau: list)-> tuple:
         raise TypeError("getDimensionsPlateau : le paramètre n’est pas un plateau ")
     return (len(plateau),len(plateau[0]))
 
-def verifierPositionPlateau(plateau: list, position: dict)-> bool:
+def verifierPositionPlateau(plateau:list, position:dict)-> bool:
     """
     Vérifie que la position existe sur le plateau
     :param plateau: un plateau de jeu
     :param position: une position en format dict
     :return: True ou False
     """
-
     if not type_plateau(plateau):
         raise TypeError("verifierPositionPlateau : le premier paramètre n’est pas un plateau")
     taillePlateau = getDimensionsPlateau(plateau)
-    line = position[CONST.NLINE]
-    col = position[CONST.NCOL]
-    res = False
-    if line < taillePlateau[0] and col < taillePlateau[1] and line >= 0 and col >= 0:
-        if not (plateau[line][col] is None):
-            res = True
-    return res
-
-def getPropertyPlateau(plateau:list, position:dict)->str:
-    """
-    Récupère la propriété d'un plateau
-    :param plateau: un plateau de jeu
-    :param position: une position en format dict
-    :return: le nom du type de plateau
-    """
-    if not verifierPositionPlateau(plateau, position):
-        raise ValueError("getPropertyPlateau : La position est en dehors du plateau")
     ligne = position[CONST.NLINE]
     colonne = position[CONST.NCOL]
-    return plateau[ligne][colonne][CONST.PROPERTY]
+    positionExiste = False
+    if ligne < taillePlateau[0] and colonne < taillePlateau[1] and ligne >= 0 and colonne >= 0:
+        if not (plateau[ligne][colonne] is None):
+            positionExiste = True
+    return positionExiste
+
+def getPropertyPlateau(plateau:list,position:dict)->str:
+    """
+    Retourne la propriete d'une bille a une position dans un plateau, sinon renvoie une  erreur
+    :param plateau: le plateau d'une jeu
+    :param position: la position de la bille
+    :return: la propriete de la bille
+    """
+    if verifierPositionPlateau(plateau,position) is True :
+        ligne = position[CONST.NLINE]
+        colonne = position[CONST.NCOL]
+        return plateau[ligne][colonne][CONST.PROPERTY]
+    else:
+        raise ValueError("Plateau non valide")
 
 def afficherPlateau(plateau:list)->None:
     """
@@ -388,118 +388,130 @@ def viderPositionPlateau(plateau: list, position: dict)-> None:
     bille = plateau[positionTuple[0]][positionTuple[1]]
     bille[CONST.PROPERTY] = CONST.EMPTY
     return None
-def getDeplacementPlateau(plateau: list, positionSource: dict, positionDestination: dict)-> dict | None:
-    """
-    Retourne le déplacement correspondant si celui-ci est possible, sinon elle renvoie None
 
-    :param plateau: le plateau de jeu
-    :param positionSource: La position de départ
-    :param positionDestination: La position d'arrivé
-    :return: le déplacement où None
+
+def getDeplacementPlateau(plateau: list, positionSource: dict, positionDest: dict) -> dict:
+    """
+    Vérifie si un deplacement et possible et le renvoi si possible
+    :param plateau: le plateau d'un jeu
+    :param positionSource: la position de la bille a deplacer
+    :param positionDest: la position ou la bille va se deplacer
+    :return dict: le dictionnaire du deplacement
     """
     tuplePosSource = positionToTuple(positionSource)
-    tuplePosDest = positionToTuple(positionDestination)
+    tuplePosDest = positionToTuple(positionDest)
     posSourceContientBille = False
     posDestContientPasBille = False
     posSurMemeLigne = False
     posSurMemeColonne = False
     uneCaseSepare = False
-    listeASupprimer = []
-    nbBilleARetirer = 0
+    listePosASupprimer = []
     deplacement = None
-    if getPropertyPlateau(plateau,positionSource) != CONST.EMPTY:
+    nbBilleAretirer = 0
+    billeRetire = False
+    if getPropertyPlateau(plateau, positionSource) != CONST.EMPTY:
         posSourceContientBille = True
-    if isPositionVidePlateau(plateau, positionDestination):
+    if isPositionVidePlateau(plateau, positionDest):
         posDestContientPasBille = True
     if tuplePosSource[0] == tuplePosDest[0]:
         posSurMemeLigne = True
-        nbBilleARetirer = abs((tuplePosDest[1] - tuplePosSource[1]) / 2)
+        nbBilleAretirer = abs((tuplePosDest[1] - tuplePosSource[1]) / 2)
     if tuplePosSource[1] == tuplePosDest[1]:
         posSurMemeColonne = True
-        nbBilleARetirer = abs((tuplePosDest[0] - tuplePosSource[0]) / 2)
+        nbBilleAretirer = abs((tuplePosDest[0] - tuplePosSource[0]) / 2)
     if (posSurMemeLigne or posSurMemeColonne) and posDestContientPasBille and posSourceContientBille:
-        if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] != CONST.EMPTY:
-            #retirer 1 bille
-            if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.PEG and nbBilleARetirer == 1.0:
-                billeARetirerLigne = int((tuplePosSource[0]+tuplePosDest[0])/2)
-                billeARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                positionBilleARetirer = {CONST.NLINE: billeARetirerLigne, CONST.NCOL: billeARetirerColonne}
-                if getPropertyPlateau(plateau, positionBilleARetirer) != CONST.EMPTY:
-                    listeASupprimer.append(construireCouple(positionBilleARetirer, getBillePlateau(plateau, positionBilleARetirer)))
-                    deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDestination, listeASupprimer)
-            #retirer 2 billes
-            elif plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.TWO:
-                if tuplePosSource[0] == tuplePosDest[0]:
-                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
-                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
-                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
-                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2) + 1
-                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
-                else:
-                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
-                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
-                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2) + 1
-                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
-                if getPropertyPlateau(plateau,positionBille1ARetirer) != CONST.EMPTY:
-                    listeASupprimer.append(construireCouple(positionBille1ARetirer, getBillePlateau(plateau, positionBille1ARetirer)))
-                    if getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
-                        listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
-                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                    else:
-                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                elif getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
-                    listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
-                    deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-            #retirer 3 billes
-            elif plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.THREE:
-                if tuplePosSource[0] == tuplePosDest[0]:
-                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
-                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2) - 1
-                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
-                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
-                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
-                    bille3ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
-                    bille3ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2) + 1
-                    positionBille3ARetirer = {CONST.NLINE: bille3ARetirerLigne, CONST.NCOL: bille3ARetirerColonne}
-                else:
-                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2) - 1
-                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
-                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
-                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
-                    bille3ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2) + 1
-                    bille3ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-                    positionBille3ARetirer = {CONST.NLINE: bille3ARetirerLigne, CONST.NCOL: bille3ARetirerColonne}
-
-                if getPropertyPlateau(plateau,positionBille1ARetirer) != CONST.EMPTY:
-                    listeASupprimer.append(construireCouple(positionBille1ARetirer, getBillePlateau(plateau, positionBille1ARetirer)))
-                    if getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
-                        listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
-                        if getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
-                            listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
-                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                        else:
-                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                    elif getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
-                        listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
-                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                    else:
-                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                elif getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
-                        listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
-                        if getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
-                            listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
-                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                        else:
-                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
-                elif getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
-                    listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
-                    deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+        # 1 bille à retirer
+        if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] != CONST.EMPTY and nbBilleAretirer == 1.0:
+            if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] != CONST.EMPTY:
+                billeAretirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                billeaRetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                positionBilleaRetirer = {CONST.NLINE: billeAretirerLigne, CONST.NCOL: billeaRetirerColonne}
+                if getPropertyPlateau(plateau, positionBilleaRetirer) != CONST.EMPTY:
+                    listePosASupprimer.append(construireCouple(positionBilleaRetirer, getBillePlateau(plateau, positionBilleaRetirer)))
+                    deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDest,listePosASupprimer)
+        # 2 billes a retirer
+        elif (plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.TWO or plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.THREE) and nbBilleAretirer == 1.5:
+            billeAretirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) // 2)
+            billeaRetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) // 2)
+            if posSurMemeLigne:
+                billeAretirerLigne2 = int((tuplePosSource[0] + tuplePosDest[0]) // 2)
+                billeaRetirerColonne2 = int((tuplePosSource[1] + tuplePosDest[1]) // 2 + 1)
+            elif posSurMemeColonne:
+                billeAretirerLigne2 = int((tuplePosSource[0] + tuplePosDest[0]) // 2 + 1)
+                billeaRetirerColonne2 = int((tuplePosSource[1] + tuplePosDest[1]) // 2)
+            positionBilleaRetirer = {CONST.NLINE: billeAretirerLigne, CONST.NCOL: billeaRetirerColonne}
+            positionBilleaRetirer2 = {CONST.NLINE: billeAretirerLigne2, CONST.NCOL: billeaRetirerColonne2}
+            if getPropertyPlateau(plateau, positionBilleaRetirer) != CONST.EMPTY:
+                listePosASupprimer.append(construireCouple(positionBilleaRetirer, getBillePlateau(plateau, positionBilleaRetirer)))
+                billeRetire = True
+            if getPropertyPlateau(plateau, positionBilleaRetirer2) != CONST.EMPTY:
+                listePosASupprimer.append(construireCouple(positionBilleaRetirer2, getBillePlateau(plateau, positionBilleaRetirer2)))
+                billeRetire = True
+            if billeRetire:
+                deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDest,listePosASupprimer)
+        # si 3 billles a retirer
+        elif plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.THREE and nbBilleAretirer == 2.0:
+            billeAretirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) // 2)
+            billeaRetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) // 2)
+            if posSurMemeLigne:
+                billeAretirerLigne2 = int((tuplePosSource[0] + tuplePosDest[0]) // 2)
+                billeaRetirerColonne2 = int((tuplePosSource[1] + tuplePosDest[1]) // 2 + 1)
+                billeAretirerLigne3 = int((tuplePosSource[0] + tuplePosDest[0]) // 2)
+                billeaRetirerColonne3 = int((tuplePosSource[1] + tuplePosDest[1]) // 2 - 1)
+            if posSurMemeColonne:
+                billeAretirerLigne2 = int((tuplePosSource[0] + tuplePosDest[0]) // 2 + 1)
+                billeaRetirerColonne2 = int((tuplePosSource[1] + tuplePosDest[1]) // 2)
+                billeAretirerLigne3 = int((tuplePosSource[0] + tuplePosDest[0]) // 2 - 1)
+                billeaRetirerColonne3 = int((tuplePosSource[1] + tuplePosDest[1]) // 2)
+            positionBilleaRetirer = {CONST.NLINE: billeAretirerLigne, CONST.NCOL: billeaRetirerColonne}
+            positionBilleaRetirer2 = {CONST.NLINE: billeAretirerLigne2, CONST.NCOL: billeaRetirerColonne2}
+            positionBilleaRetirer3 = {CONST.NLINE: billeAretirerLigne3, CONST.NCOL: billeaRetirerColonne3}
+            if getPropertyPlateau(plateau, positionBilleaRetirer) != CONST.EMPTY:
+                listePosASupprimer.append(construireCouple(positionBilleaRetirer, getBillePlateau(plateau, positionBilleaRetirer)))
+                billeRetire = True
+            if getPropertyPlateau(plateau, positionBilleaRetirer2) != CONST.EMPTY:
+                listePosASupprimer.append(construireCouple(positionBilleaRetirer2, getBillePlateau(plateau, positionBilleaRetirer2)))
+                billeRetire = True
+            if getPropertyPlateau(plateau, positionBilleaRetirer3) != CONST.EMPTY:
+                listePosASupprimer.append(construireCouple(positionBilleaRetirer3, getBillePlateau(plateau, positionBilleaRetirer3)))
+                billeRetire = True
+            if billeRetire:
+                deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDest,listePosASupprimer)
+    for elt in listePosASupprimer:
+        if getPropertyPlateau(plateau, {CONST.NLINE: elt[0][0],CONST.NCOL: elt[0][1]}) == CONST.HORIZONTAL or getPropertyPlateau(plateau, {CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1]}) == CONST.BOTH:
+            if plateau[elt[0][0]][elt[0][1] + 1] is not None and plateau[elt[0][0]][elt[0][1] + 1][CONST.PROPERTY] != CONST.EMPTY:
+                # le if du bas protege cdes boucles infinies quand les deux fleches se trouvent en face
+                if construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1}, getBillePlateau(plateau, {
+                    CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1})) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1},getBillePlateau(plateau, {CONST.NLINE: elt[0][0],CONST.NCOL: elt[0][1] + 1})))
+            if {CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1} == positionDest:
+                if construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1},getBillePlateau(plateau, positionSource)) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] + 1},getBillePlateau(plateau, positionSource)))
+            if plateau[elt[0][0]][elt[0][1] - 1] is not None and plateau[elt[0][0]][elt[0][1] - 1][CONST.PROPERTY] != CONST.EMPTY:
+                if construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1}, getBillePlateau(plateau, {
+                    CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1})) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1},getBillePlateau(plateau, {CONST.NLINE: elt[0][0],CONST.NCOL: elt[0][1] - 1})))
+            if {CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1} == positionDest:
+                if construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1},getBillePlateau(plateau, positionSource)) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1] - 1},getBillePlateau(plateau, positionSource)))
+        if getPropertyPlateau(plateau,{CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1]}) == CONST.VERTICAL or getPropertyPlateau(plateau, {CONST.NLINE: elt[0][0], CONST.NCOL: elt[0][1]}) == CONST.BOTH:
+            if plateau[elt[0][0] + 1][elt[0][1]] is not None and plateau[elt[0][0] + 1][elt[0][1]][
+                CONST.PROPERTY] != CONST.EMPTY:
+                if construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]}, getBillePlateau(plateau, {
+                    CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]})) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, {CONST.NLINE: elt[0][0] + 1,CONST.NCOL: elt[0][1]})))
+            if {CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]} == positionDest:
+                if construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, positionSource)) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0] + 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, positionSource)))
+            if plateau[elt[0][0] - 1][elt[0][1]] is not None and plateau[elt[0][0] - 1][elt[0][1]][
+                CONST.PROPERTY] != CONST.EMPTY:
+                if construireCouple({CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]}, getBillePlateau(plateau, {
+                    CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]})) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, {CONST.NLINE: elt[0][0] - 1,CONST.NCOL: elt[0][1]})))
+            if {CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]} == positionDest:
+                if construireCouple({CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, positionSource)) not in listePosASupprimer:
+                    listePosASupprimer.append(construireCouple({CONST.NLINE: elt[0][0] - 1, CONST.NCOL: elt[0][1]},getBillePlateau(plateau, positionSource)))
+        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDest,listePosASupprimer)
     return deplacement
 
 def appliquerDeplacementPlateau(plateau:list, deplacement: dict)-> None:
@@ -516,72 +528,86 @@ def appliquerDeplacementPlateau(plateau:list, deplacement: dict)-> None:
         viderPositionPlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0]))
     return None
 
-def annulerDeplacementPlateau(plateau: list, deplacement: dict)->None:
-    """
-    Annule les déplacements précédents
+def annulerDeplacementPlateau(plateau:list[list[dict[str, str]]], deplacement:dict)->None:
 
-    :param plateau: un plateau de jeu
-    :param deplacement: le déplacement d'une bille sous format dict
-    :return: None
-    """
-    for i in range(len(deplacement[CONST.RM_LST])):
-        setBillePlateau(plateau,tupleToPosition(deplacement[CONST.RM_LST][i][0]),getBillePlateau(plateau, tupleToPosition(deplacement[CONST.DST])))
-    viderPositionPlateau(plateau, tupleToPosition(deplacement[CONST.DST]))
-    setBillePlateau(plateau, tupleToPosition(deplacement[CONST.SRC][0]),
-                    getBillePlateau(plateau, tupleToPosition(deplacement[CONST.RM_LST][i][0])))
+    listeSupprimer = deplacement[CONST.RM_LST]
+    posSupprimer = getListePositionsASupprimerDeplacement(deplacement)
+    if listeSupprimer[len(listeSupprimer)-1][1] == 'Bille':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.PEG))
+    if listeSupprimer[len(listeSupprimer)-1][1] == 'Deux':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.TWO))
+    if listeSupprimer[len(listeSupprimer)-1][1] == 'Trois':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-1], construireBille(CONST.THREE))
+    if listeSupprimer[len(listeSupprimer)-2][1] == 'Bille':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.PEG))
+    if listeSupprimer[len(listeSupprimer)-2][1] == 'Deux':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.TWO))
+    if listeSupprimer[len(listeSupprimer)-2][1] == 'Trois':
+        setBillePlateau(plateau, posSupprimer[len(posSupprimer)-2], construireBille(CONST.THREE))
+    if len(listeSupprimer)>=3:
+        if listeSupprimer[len(listeSupprimer)-3][1] == 'Bille':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-3], construireBille(CONST.PEG))
+        if listeSupprimer[len(listeSupprimer)-3][1] == 'Deux':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-3], construireBille(CONST.TWO))
+        if listeSupprimer[len(listeSupprimer)-3][1] == 'Trois':
+            setBillePlateau(plateau, posSupprimer[len(posSupprimer)-3], construireBille(CONST.THREE))
+    posDest = getDestinationPositionDeplacement(deplacement)
+    viderPositionPlateau(plateau, posDest)
+    posSource = getSourcePositionDeplacement(deplacement)
+    billeSource = deplacement[CONST.SRC][1]
+    if billeSource == 'Bille':
+        setBillePlateau(plateau, posSource, construireBille(CONST.PEG))
+    if billeSource == 'Deux':
+        setBillePlateau(plateau, posSource, construireBille(CONST.TWO))
+    if billeSource == 'Trois':
+        setBillePlateau(plateau, posSource, construireBille(CONST.THREE))
     return None
 
-def chercherDeplacementsPlateau(plateau:list)->list[dict] | list[None]:
-    nbLignePlateau = getDimensionsPlateau(plateau)[0]
-    nbColonnePlateau = getDimensionsPlateau(plateau)[1]
-    listeDeplacements = []
+def chercherDeplacementsPlateau(plateau:list)->list:
+    """
+    Cherche tous les deplacements du plateau et en retourne une liste
+    :param plateau: le plateau d'un jeu
+    :return list: la liste de position (en tuple)
+    """
+    nbLignePlateau = len(plateau)
+    nbColonnePlateau = len(plateau[0])
+    listeDeplacementPlateau = []
+    listeTest = []
     for i in range(nbLignePlateau):
         for j in range(nbColonnePlateau):
-            position = plateau[i][j]
-            if position is not None and isBillePlateau(plateau,tupleToPosition((i,j))):
-                #Si la bille est une bille simple
-                if position[CONST.PROPERTY] == CONST.PEG:
-                    if verifierPositionPlateau(plateau,tupleToPosition((i-2,j))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i-2,j))) and isBillePlateau(plateau,tupleToPosition((i-1,j))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-2,j))))
-                    if verifierPositionPlateau(plateau,tupleToPosition((i+2,j))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i+2,j))) and isBillePlateau(plateau,tupleToPosition((i+1,j))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+2,j))))
-                    if verifierPositionPlateau(plateau,tupleToPosition((i,j-2))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i,j-2))) and isBillePlateau(plateau,tupleToPosition((i,j-1))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-2))))
-                    if verifierPositionPlateau(plateau,tupleToPosition((i,j+2))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i,j+2))) and isBillePlateau(plateau,tupleToPosition((i,j+1))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+2))))
-                #Si la bille est une bille 2
-                elif position[CONST.PROPERTY] == CONST.TWO:
-                    if verifierPositionPlateau(plateau, tupleToPosition((i-3,j))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i-3,j))) and (isBillePlateau(plateau,tupleToPosition((i-2,j))) or isBillePlateau(plateau,tupleToPosition((i-1,j)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-3,j))))
-                    if verifierPositionPlateau(plateau,tupleToPosition((i+3,j))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i+3,j))) and (isBillePlateau(plateau,tupleToPosition((i+2,j))) or isBillePlateau(plateau,tupleToPosition((i+1,j)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+3,j))))
-                    if verifierPositionPlateau(plateau,tupleToPosition((i,j-3))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i,j-3))) and (isBillePlateau(plateau,tupleToPosition((i,j-2))) or isBillePlateau(plateau,tupleToPosition((i,j-1)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-3))))
-                    if verifierPositionPlateau(plateau,tupleToPosition((i,j+3))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i,j+3))) and (isBillePlateau(plateau,tupleToPosition((i,j+2))) or isBillePlateau(plateau,tupleToPosition((i,j+1)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+3))))
-                #Si la bille est une bille 3
-                elif position[CONST.PROPERTY] == CONST.THREE:
-                    if verifierPositionPlateau(plateau, tupleToPosition((i-4,j))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i-4,j))) and (isBillePlateau(plateau,tupleToPosition((i-3,j))) or isBillePlateau(plateau,tupleToPosition((i-2,j))) or isBillePlateau(plateau,tupleToPosition((i-1,j)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-4,j))))
-                    if verifierPositionPlateau(plateau, tupleToPosition((i+4,j))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i+4,j))) and (isBillePlateau(plateau,tupleToPosition((i+3,j))) or isBillePlateau(plateau,tupleToPosition((i+2,j))) or isBillePlateau(plateau,tupleToPosition((i+1,j)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+4,j))))
-                    if verifierPositionPlateau(plateau, tupleToPosition((i,j-4))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i,j-4))) and (isBillePlateau(plateau,tupleToPosition((i,j-3))) or isBillePlateau(plateau,tupleToPosition((i,j-2))) or isBillePlateau(plateau,tupleToPosition((i,j-1)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-4))))
-                    if verifierPositionPlateau(plateau, tupleToPosition((i,j+4))):
-                        if isPositionVidePlateau(plateau,tupleToPosition((i,j+4))) and (isBillePlateau(plateau,tupleToPosition((i,j+3))) or isBillePlateau(plateau,tupleToPosition((i,j+2))) or isBillePlateau(plateau,tupleToPosition((i,j+1)))):
-                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+4))))
-    return listeDeplacements
+            if plateau[i][j] is not None :
+                propriete = getPropertyPlateau(plateau,tupleToPosition((i,j)))
+                if propriete != CONST.EMPTY:
+                    if (i+2 < nbLignePlateau) and (i+2>=0) and (plateau[i+2][j] is not None) and (plateau[i+2][j][CONST.PROPERTY] == CONST.EMPTY):
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)), tupleToPosition((i+2,j))))
+                    if i - 2 < nbLignePlateau and i - 2 >= 0 and plateau[i-2][j] is not None and plateau[i-2][j][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)), tupleToPosition((i-2,j))))
+                    if j + 2 < nbColonnePlateau and j + 2 >= 0 and plateau[i][j+2] is not None and plateau[i][j+2][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)), tupleToPosition((i,j+2))))
+                    if j - 2 < nbLignePlateau and j - 2 >= 0 and plateau[i][j-2] is not None and plateau[i][j-2][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)), tupleToPosition((i,j-2))))
+                if propriete == CONST.TWO or propriete == CONST.THREE:
+                    if (i+3 < nbLignePlateau) and (i+3>=0) and (plateau[i+3][j] is not None) and (plateau[i+3][j][CONST.PROPERTY] == CONST.EMPTY):
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)), tupleToPosition((i+3,j))))
+                    if i - 3 < nbLignePlateau and i - 3 >= 0 and plateau[i-3][j] is not None and plateau[i-3][j][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)), tupleToPosition((i-3,j))))
+                    if j + 3 < nbColonnePlateau and j + 3 >= 0 and plateau[i][j+3] is not None and plateau[i][j+3][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i,j)), tupleToPosition((i,j+3))))
+                    if j - 3 < nbLignePlateau and j -3 >= 0 and plateau[i][j-3] is not None and plateau[i][j-3][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)), tupleToPosition((i,j-3))))
+                if propriete == CONST.TWO or propriete == CONST.THREE:
+                    if (i + 4 < nbLignePlateau) and (i + 4 >= 0) and (plateau[i + 4][j] is not None) and (plateau[i + 4][j][CONST.PROPERTY] == CONST.EMPTY):
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i, j)), tupleToPosition((i + 4, j))))
+                    if i - 4 < nbLignePlateau and i - 4 >= 0 and plateau[i - 4][j] is not None and (plateau[i - 4][j][CONST.PROPERTY] == CONST.EMPTY):
+                       listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i, j)), tupleToPosition((i - 4, j))))
+                    if j + 4 < nbColonnePlateau and j + 4 >= 0 and plateau[i][j + 4] is not None and plateau[i][j + 4][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i, j)), tupleToPosition((i, j + 4))))
+                    if j - 4 < nbLignePlateau and j - 4 >= 0 and plateau[i][j - 4] is not None and plateau[i][j - 4][CONST.PROPERTY] == CONST.EMPTY:
+                        listeTest.append(getDeplacementPlateau(plateau, tupleToPosition((i, j)), tupleToPosition((i, j - 4))))
+                for elt in listeTest:
+                    if elt is not None and elt not in listeDeplacementPlateau:
+                        listeDeplacementPlateau.append(elt)
+    return listeDeplacementPlateau
 
 def getScorePlateau(plateau: list, centre: dict[str,int])-> int:
     if not type_plateau(plateau):
@@ -597,3 +623,56 @@ def getScorePlateau(plateau: list, centre: dict[str,int])-> int:
             if position is not None and isBillePlateau(plateau, tupleToPosition((i, j))):
                 score = score + abs(positionToTuple(centre)[0] - i) + abs(positionToTuple(centre)[1] - j)
     return score
+
+def getPositionBillesPlateau(plateau:list)-> list:
+    if not type_plateau(plateau):
+        raise TypeError("getPositionBillesPlateau : le paramètre n’est pas un plateau")
+    listePos = []
+    for i in range(len(plateau)):
+        for j in range(len(plateau[0])):
+            if plateau[i][j] is not None:
+                if plateau[i][j][CONST.PROPERTY] != CONST.EMPTY:
+                    listePos.append((i, j))
+    return listePos
+
+def modifierPropertyPlateau(plateau: list, listePosition: list, n: int, nouvellePropriete: str, voisins: bool) -> None:
+    """
+    Modifie la propriete d'une bille sur le plateau
+
+    :param plateau: un plateau de jeu
+    :param listePosistion: liste des positions de toutes les billes du plateau
+    :param n: nombre de bille a inserer
+    :param nouvellePropriete: nouvelle propriété a mettre
+    :param voisins: booleen pour ne pas mettre de billes speciales cote a cote
+    :return: None
+    """
+    nbBillesModifiees = 0
+    while nbBillesModifiees < n and len(listePosition) > 0:
+        dernierePosition = listePosition[-1]
+        plateau[dernierePosition[0]][dernierePosition[1]][CONST.PROPERTY] = nouvellePropriete
+        if voisins:
+            if (dernierePosition[0] + 1, dernierePosition[1]) in listePosition:
+                listePosition.remove((dernierePosition[0] + 1, dernierePosition[1]))
+            if (dernierePosition[0] - 1, dernierePosition[1]) in listePosition:
+                listePosition.remove((dernierePosition[0] - 1, dernierePosition[1]))
+            if (dernierePosition[0], dernierePosition[1] + 1) in listePosition:
+                listePosition.remove((dernierePosition[0], dernierePosition[1] + 1))
+            if (dernierePosition[0], dernierePosition[1] - 1) in listePosition:
+                listePosition.remove((dernierePosition[0], dernierePosition[1] - 1))
+        del listePosition[-1]
+        nbBillesModifiees += 1
+    return None
+
+def setModeAvancePlateau(plateau:list, mode:str, pourcentage:float)-> None:
+    if not type_plateau(plateau):
+        raise TypeError("setModeAvancePlateau : le premier paramètre n’est pas un plateau")
+    if not 0<pourcentage<1:
+        raise ValueError("setModeAvancePlateau : le troisième paramètre doit être un pourcentage compris entre 0 et 1 ")
+    p = random()*pourcentage
+    billesPlateau = getPositionBillesPlateau(plateau)
+    shuffle(billesPlateau)
+    n = round(len(billesPlateau)*p)
+    if mode == CONST.ADVANCED_1_MODE:
+        modifierPropertyPlateau(plateau,billesPlateau,round(2/3*n),CONST.TWO,True)
+        modifierPropertyPlateau(plateau,billesPlateau, round(1/3 * n), CONST.THREE,True)
+    return None
