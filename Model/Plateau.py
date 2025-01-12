@@ -418,13 +418,88 @@ def getDeplacementPlateau(plateau: list, positionSource: dict, positionDestinati
         posSurMemeColonne = True
         nbBilleARetirer = abs((tuplePosDest[0] - tuplePosSource[0]) / 2)
     if (posSurMemeLigne or posSurMemeColonne) and posDestContientPasBille and posSourceContientBille:
-        if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] != CONST.EMPTY and nbBilleARetirer == 1.0:
-            billeARetirerLigne = int((tuplePosSource[0]+tuplePosDest[0])/2)
-            billeARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
-            positionBilleARetirer = {CONST.NLINE: billeARetirerLigne, CONST.NCOL: billeARetirerColonne}
-            if getPropertyPlateau(plateau, positionBilleARetirer) != CONST.EMPTY:
-                listeASupprimer.append(construireCouple(positionBilleARetirer, getBillePlateau(plateau, positionBilleARetirer)))
-                deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDestination, listeASupprimer)
+        if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] != CONST.EMPTY:
+            #retirer 1 bille
+            if plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.PEG and nbBilleARetirer == 1.0:
+                billeARetirerLigne = int((tuplePosSource[0]+tuplePosDest[0])/2)
+                billeARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                positionBilleARetirer = {CONST.NLINE: billeARetirerLigne, CONST.NCOL: billeARetirerColonne}
+                if getPropertyPlateau(plateau, positionBilleARetirer) != CONST.EMPTY:
+                    listeASupprimer.append(construireCouple(positionBilleARetirer, getBillePlateau(plateau, positionBilleARetirer)))
+                    deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)), positionDestination, listeASupprimer)
+            #retirer 2 billes
+            elif plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.TWO:
+                if tuplePosSource[0] == tuplePosDest[0]:
+                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
+                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2) + 1
+                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
+                else:
+                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
+                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2) + 1
+                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
+                if getPropertyPlateau(plateau,positionBille1ARetirer) != CONST.EMPTY:
+                    listeASupprimer.append(construireCouple(positionBille1ARetirer, getBillePlateau(plateau, positionBille1ARetirer)))
+                    if getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
+                        listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
+                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                    else:
+                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                elif getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
+                    listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
+                    deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+            #retirer 3 billes
+            elif plateau[tuplePosSource[0]][tuplePosSource[1]][CONST.PROPERTY] == CONST.THREE:
+                if tuplePosSource[0] == tuplePosDest[0]:
+                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2) - 1
+                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
+                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
+                    bille3ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                    bille3ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2) + 1
+                    positionBille3ARetirer = {CONST.NLINE: bille3ARetirerLigne, CONST.NCOL: bille3ARetirerColonne}
+                else:
+                    bille1ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2) - 1
+                    bille1ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                    positionBille1ARetirer = {CONST.NLINE: bille1ARetirerLigne, CONST.NCOL: bille1ARetirerColonne}
+                    bille2ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2)
+                    bille2ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                    positionBille2ARetirer = {CONST.NLINE: bille2ARetirerLigne, CONST.NCOL: bille2ARetirerColonne}
+                    bille3ARetirerLigne = int((tuplePosSource[0] + tuplePosDest[0]) / 2) + 1
+                    bille3ARetirerColonne = int((tuplePosSource[1] + tuplePosDest[1]) / 2)
+                    positionBille3ARetirer = {CONST.NLINE: bille3ARetirerLigne, CONST.NCOL: bille3ARetirerColonne}
+
+                if getPropertyPlateau(plateau,positionBille1ARetirer) != CONST.EMPTY:
+                    listeASupprimer.append(construireCouple(positionBille1ARetirer, getBillePlateau(plateau, positionBille1ARetirer)))
+                    if getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
+                        listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
+                        if getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
+                            listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
+                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                        else:
+                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                    elif getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
+                        listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
+                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                    else:
+                        deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                elif getPropertyPlateau(plateau,positionBille2ARetirer) != CONST.EMPTY:
+                        listeASupprimer.append(construireCouple(positionBille2ARetirer, getBillePlateau(plateau, positionBille2ARetirer)))
+                        if getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
+                            listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
+                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                        else:
+                            deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
+                elif getPropertyPlateau(plateau,positionBille3ARetirer) != CONST.EMPTY:
+                    listeASupprimer.append(construireCouple(positionBille3ARetirer,getBillePlateau(plateau, positionBille3ARetirer)))
+                    deplacement = construireDeplacement(construireCouple(positionSource, getBillePlateau(plateau, positionSource)),positionDestination, listeASupprimer)
     return deplacement
 
 def appliquerDeplacementPlateau(plateau:list, deplacement: dict)-> None:
@@ -464,18 +539,48 @@ def chercherDeplacementsPlateau(plateau:list)->list[dict] | list[None]:
         for j in range(nbColonnePlateau):
             position = plateau[i][j]
             if position is not None and isBillePlateau(plateau,tupleToPosition((i,j))):
-                if verifierPositionPlateau(plateau,tupleToPosition((i-2,j))):
-                    if isPositionVidePlateau(plateau,tupleToPosition((i-2,j))) and isBillePlateau(plateau,tupleToPosition((i-1,j))):
-                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-2,j))))
-                if verifierPositionPlateau(plateau,tupleToPosition((i+2,j))):
-                    if isPositionVidePlateau(plateau,tupleToPosition((i+2,j))) and isBillePlateau(plateau,tupleToPosition((i+1,j))):
-                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+2,j))))
-                if verifierPositionPlateau(plateau,tupleToPosition((i,j-2))):
-                    if isPositionVidePlateau(plateau,tupleToPosition((i,j-2))) and isBillePlateau(plateau,tupleToPosition((i,j-1))):
-                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-2))))
-                if verifierPositionPlateau(plateau,tupleToPosition((i,j+2))):
-                    if isPositionVidePlateau(plateau,tupleToPosition((i,j+2))) and isBillePlateau(plateau,tupleToPosition((i,j+1))):
-                        listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+2))))
+                #Si la bille est une bille simple
+                if position[CONST.PROPERTY] == CONST.PEG:
+                    if verifierPositionPlateau(plateau,tupleToPosition((i-2,j))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i-2,j))) and isBillePlateau(plateau,tupleToPosition((i-1,j))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-2,j))))
+                    if verifierPositionPlateau(plateau,tupleToPosition((i+2,j))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i+2,j))) and isBillePlateau(plateau,tupleToPosition((i+1,j))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+2,j))))
+                    if verifierPositionPlateau(plateau,tupleToPosition((i,j-2))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i,j-2))) and isBillePlateau(plateau,tupleToPosition((i,j-1))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-2))))
+                    if verifierPositionPlateau(plateau,tupleToPosition((i,j+2))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i,j+2))) and isBillePlateau(plateau,tupleToPosition((i,j+1))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+2))))
+                #Si la bille est une bille 2
+                elif position[CONST.PROPERTY] == CONST.TWO:
+                    if verifierPositionPlateau(plateau, tupleToPosition((i-3,j))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i-3,j))) and (isBillePlateau(plateau,tupleToPosition((i-2,j))) or isBillePlateau(plateau,tupleToPosition((i-1,j)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-3,j))))
+                    if verifierPositionPlateau(plateau,tupleToPosition((i+3,j))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i+3,j))) and (isBillePlateau(plateau,tupleToPosition((i+2,j))) or isBillePlateau(plateau,tupleToPosition((i+1,j)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+3,j))))
+                    if verifierPositionPlateau(plateau,tupleToPosition((i,j-3))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i,j-3))) and (isBillePlateau(plateau,tupleToPosition((i,j-2))) or isBillePlateau(plateau,tupleToPosition((i,j-1)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-3))))
+                    if verifierPositionPlateau(plateau,tupleToPosition((i,j+3))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i,j+3))) and (isBillePlateau(plateau,tupleToPosition((i,j+2))) or isBillePlateau(plateau,tupleToPosition((i,j+1)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+3))))
+                #Si la bille est une bille 3
+                elif position[CONST.PROPERTY] == CONST.THREE:
+                    if verifierPositionPlateau(plateau, tupleToPosition((i-4,j))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i-4,j))) and (isBillePlateau(plateau,tupleToPosition((i-3,j))) or isBillePlateau(plateau,tupleToPosition((i-2,j))) or isBillePlateau(plateau,tupleToPosition((i-1,j)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i-4,j))))
+                    if verifierPositionPlateau(plateau, tupleToPosition((i+4,j))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i+4,j))) and (isBillePlateau(plateau,tupleToPosition((i+3,j))) or isBillePlateau(plateau,tupleToPosition((i+2,j))) or isBillePlateau(plateau,tupleToPosition((i+1,j)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i+4,j))))
+                    if verifierPositionPlateau(plateau, tupleToPosition((i,j-4))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i,j-4))) and (isBillePlateau(plateau,tupleToPosition((i,j-3))) or isBillePlateau(plateau,tupleToPosition((i,j-2))) or isBillePlateau(plateau,tupleToPosition((i,j-1)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j-4))))
+                    if verifierPositionPlateau(plateau, tupleToPosition((i,j+4))):
+                        if isPositionVidePlateau(plateau,tupleToPosition((i,j+4))) and (isBillePlateau(plateau,tupleToPosition((i,j+3))) or isBillePlateau(plateau,tupleToPosition((i,j+2))) or isBillePlateau(plateau,tupleToPosition((i,j+1)))):
+                            listeDeplacements.append(getDeplacementPlateau(plateau,tupleToPosition((i,j)),tupleToPosition((i,j+4))))
     return listeDeplacements
 
 def getScorePlateau(plateau: list, centre: dict[str,int])-> int:
